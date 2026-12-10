@@ -923,7 +923,7 @@ const camT = {tx:0, ty:1.5, tz:-6, yaw:0, pitch:.82, dist:70, ox:0};
 let basis = null;
 function homeDist(){ return Math.max(70, F * 94 / (W * .93)); }
 function resize(){
-  DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; F = H * 1.15;
+  DPR = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; F = H * 1.15;
   cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR,0,0,DPR,0,0);
   if (!state.sel) { camT.dist = homeDist(); if (!state.started) cam.dist = camT.dist; }
 }
@@ -1087,7 +1087,7 @@ const col = (p, n) => n <= 0 ? p.ds : n >= 1 ? p.ns : `rgb(${p.d.map((v,i) => Ma
 function drawPoly(P, fill, alpha){
   const pts = []; for (let i=0;i<P.length;i++){ const s = pr(P[i]); if (!s) return; pts.push(s); }
   cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]); for (let i=1;i<pts.length;i++) cx.lineTo(pts[i][0], pts[i][1]); cx.closePath();
-  if (alpha !== undefined) cx.globalAlpha = alpha; cx.fillStyle = fill; cx.fill(); cx.strokeStyle = fill; cx.lineWidth = .7; cx.stroke(); if (alpha !== undefined) cx.globalAlpha = 1;
+  if (alpha !== undefined) cx.globalAlpha = alpha; cx.fillStyle = fill; cx.fill(); if (alpha !== undefined) cx.globalAlpha = 1;
 }
 
 /* ---- bendera MCCI: tekstur berlogo, dikibarkan per irisan ---- */
@@ -1138,6 +1138,8 @@ function drawHaze(n){
     [[0,0,1],[.9,.25,.8],[-.9,.2,.75],[1.7,.45,.55],[-1.7,.4,.55],[.2,-.45,.7]].forEach(q => { cx.beginPath(); cx.ellipse(x + q[0]*r, y + q[1]*r*.5, r*q[2]*1.2, r*q[2]*.62, 0, 0, 7); cx.fill(); }); }
 }
 function frame(now){
+  /* canvas is hidden behind the blurred scrim while a panel is open: skip drawing so backdrop-filter stops re-blurring every frame */
+  if (document.body.classList.contains('popen')) { last = now; requestAnimationFrame(frame); return; }
   const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
   const k = 1 - Math.pow(.0009, dt);
   ['tx','ty','tz','yaw','pitch','dist','ox'].forEach(p => cam[p] += (camT[p] - cam[p]) * k);
