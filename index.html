@@ -389,7 +389,7 @@ body.night .tm:hover{background:rgba(255,255,255,.08)}body.night .stats b{color:
 #lap.on{visibility:visible;opacity:1}
 #lap.out{opacity:0}
 .stage3{perspective:1900px;width:720px;height:520px;display:flex;align-items:center;justify-content:center;transition:transform 1s cubic-bezier(.6,0,.2,1),opacity .8s}
-#lap.zoom .stage3{transform:scale(3.4) translateY(-36px);opacity:0}
+#lap.zoomin .stage3{transform:scale(3.4) translateY(-36px);opacity:0}
 .lp{position:relative;width:560px;height:0;transform-style:preserve-3d;transform:translateY(120px) rotateX(-24deg) rotateY(-18deg);transition:transform 1.8s cubic-bezier(.3,.7,.2,1)}
 #lap.open .lp{transform:translateY(130px) rotateX(-14deg) rotateY(-6deg)}
 .base{position:absolute;left:0;top:0;width:560px;height:350px;transform-origin:top center;transform:rotateX(90deg);border-radius:6px 6px 22px 22px;
@@ -437,7 +437,23 @@ body.night .tm:hover{background:rgba(255,255,255,.08)}body.night .stats b{color:
   .logo span{display:none}
   .tabs{flex-wrap:wrap}
   .stage3{transform:scale(.62)}
-  #lap.zoom .stage3{transform:scale(2)}
+  #lap.zoomin .stage3{transform:scale(2)}
+}
+/* presentation mode: panel text readable across a room */
+@media (min-width:901px){
+.tabs{gap:8px;flex-wrap:wrap}.tabs button{padding:12px 20px;font-size:17px}
+.panel .desc,.desc{font-size:21px;max-width:1100px}
+.sc{padding:26px 28px;gap:20px}.sc .ic{width:56px;height:56px;font-size:26px}.sc .ic svg{width:26px;height:26px}
+.sc .tx{font-size:21px;line-height:1.55}.sc .tx b{font-size:23px;margin-bottom:6px}
+.items.pb-learn,.items.pb-idea,.items.pb-chal2{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}
+.items.pb.pb-comp{grid-template-columns:repeat(auto-fill,minmax(600px,1fr))}
+.items.pb-comp .gh{font-size:17px}.items.pb-comp .gh small{font-size:18px}
+.cimg figcaption{font-size:15px}
+.pl2 header{font-size:18px}.pl2 .bd{font-size:21px}.pl2 ol.pl>li{font-size:21px}.pl2 ol.pl>li::before{width:36px;height:36px;font-size:17px}.pl2 ol.pl>li{padding-left:52px}.pl2 ul li{font-size:19px}
+.ac h4{font-size:25px}.ac p{font-size:20px}.ac .rs{font-size:18px}.ac .pj{font-size:15px}
+.pr .bx p{font-size:20px}.pr .bx small{font-size:14px}
+.it h4{font-size:21px}.it p,.it li{font-size:19px}.it .res{font-size:18px}.pmnote{font-size:19px}
+.og-r li{font-size:18px}.pj-ws span{font-size:18px}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
 </style>
@@ -510,19 +526,19 @@ const TEAM = [
       ['Plan','Deepen skills in backend development, system architecture, AI/ML development, and integrating and deploying models into applications. Keep growing in MLOps and software development practices through continuous learning and projects that make a real impact.']
     ],
     comp:[
-      {t:'Experience in Artificial Intelligence and Machine Learning development, from data processing and preparation to building models and integrating and deploying them into applications.',imgs:[['bangkit','Bangkit 2024 · Machine Learning weekly consultation','50% 40%']]},
-      {t:'Experience in backend development and system integration with Python, Flask, Golang, and PostgreSQL, including building REST APIs and connecting AI services to applications.',imgs:[['doku','DokuGo app design','50% 50%','contain']]},
-      'Experience building a range of AI-based solutions: Machine Learning for Industrial Early Detection, OCR and Computer Vision, and RAG-based systems for managing company information.',
-      'Strong analytical and problem-solving skills, used to adapting to project needs and learning new technologies.',
-      {t:'Experience as a laboratory assistant and Data Science mentor, so comfortable working in a team, explaining technical concepts, and guiding others through technology topics.',imgs:[['mentor','Data Science mentoring session','50% 30%'],['speaker','Speaker at a digital skills and AI workshop, Serang City','50% 25%']]}
+      {t:'<b>AI &amp; Machine Learning development.</b>Experience in Artificial Intelligence and Machine Learning development, from data processing and preparation to building models and integrating and deploying them into applications.',imgs:[['bangkit','Bangkit 2024 · Machine Learning weekly consultation','50% 40%']]},
+      {t:'<b>Backend &amp; system integration.</b>Experience in backend development and system integration with Python, Flask, Golang, and PostgreSQL, including building REST APIs and connecting AI services to applications.',imgs:[['doku','DokuGo app design','50% 50%','contain']]},
+      '<b>AI-based solutions.</b>Experience building a range of AI-based solutions: Machine Learning for Industrial Early Detection, OCR and Computer Vision, and RAG-based systems for managing company information.',
+      '<b>Analysis &amp; problem solving.</b>Strong analytical and problem-solving skills, used to adapting to project needs and learning new technologies.',
+      {t:'<b>Teamwork, teaching &amp; mentoring.</b>Experience as a laboratory assistant and Data Science mentor, so comfortable working in a team, explaining technical concepts, and guiding others through technology topics.',imgs:[['mentor','Data Science mentoring session','50% 30%'],['speaker','Speaker at a digital skills and AI workshop, Serang City','50% 25%']]}
     ],
     learning:[
-      'Learned how to manage a real project, from planning and coordination to communicating with many parties.',
-      'Understood the full application development flow, from data processing and backend through to deployment.',
-      'Learned why data security matters when using AI in a company environment.',
-      'Learned that data quality largely determines model quality.',
-      'Gained experience sharing knowledge and interacting with many people through the AI Workshop.',
-      'Learned to judge my own work honestly and objectively. Even results below target teach valuable lessons.'
+      '<b>Real-world project management.</b>Learned how to manage a real project, from planning and coordination to communicating with many parties.',
+      '<b>End-to-end development.</b>Understood the full application development flow, from data processing and backend through to deployment.',
+      '<b>Data security with AI.</b>Learned why data security matters when using AI in a company environment.',
+      '<b>Data quality.</b>Learned that data quality largely determines model quality.',
+      '<b>Knowledge sharing.</b>Gained experience sharing knowledge and interacting with many people through the AI Workshop.',
+      '<b>Honest self-evaluation.</b>Learned to judge my own work honestly and objectively. Even results below target teach valuable lessons.'
     ],
     ideas:[
       ['Cross-section collaboration', 'Extend this use of AI to other sections.'],
@@ -597,11 +613,19 @@ const TEAM = [
       ['Plan','<ol class="pl"><li>Deepen skills in developing and deploying AI/ML models into production systems, focusing on:<ul><li>Evaluation and observability of LLM systems, such as tracing, answer-quality monitoring, and cost control.</li><li>Cloud and container orchestration (AWS/GCP and Kubernetes) so models can be deployed at scale.</li><li>Model optimisation and serving, including quantization and light fine-tuning of open-source models.</li><li>Data engineering for batch and streaming pipelines with Spark, Kafka, and Airflow.</li></ul></li><li>Strengthen understanding of ML system design and software engineering practices such as testing and CI/CD.</li></ol>']
     ],
     comp:[
-      'Machine learning and data processing, from data preparation and model building to turning models into applications.',
-      {t:'Experience building AI solutions.',imgs:[['kalbe','Internship at Kalbe','50% 70%']]},
-      {t:'Used to explaining technical concepts simply, from experience as a teaching assistant (Machine Learning, Calculus, Linear Algebra, Data Structures, OOP).',imgs:[['ta','Teaching assistant session','50% 30%']]}
+      {h:'Technical Skills'},
+      '<b>AI Solution System.</b>Built AI that answers questions based on specific documents, such as AskPeraturan OJK for finding financial regulation information, and the HR chatbot I am developing at PT Merak Chemicals Indonesia.',
+      '<b>Predictive ML Model.</b>Trained models to recognize patterns in past data to predict what happens next, for example predicting which BPJS patients are at risk of being readmitted to hospital.',
+      '<b>Natural Language Processing.</b>For my thesis, trained and compared three AI translation models for five regional languages: Javanese, Sundanese, Balinese, Minangkabau, and Dayak Maanyan.',
+      {t:'<b>Web Development.</b>Build applications that help with everyday work. At Kalbe Morinaga, the early warning system I built monitors 20 machines and cut the response time to breakdowns from about 1 week to less than 1 day.',imgs:[['kalbe','Internship at Kalbe','50% 70%']]},
+      {h:'Soft Skills'},
+      '<b>Leadership.</b>Led the Programming Study Group with 40 tutors and 170 members, and served as vice chair of the student choir.',
+      {t:'<b>Communication and teaching.</b>Used to simplifying complex material, as a teaching assistant for about three years and a machine learning tutor for 30 students.',imgs:[['ta','Teaching assistant session','50% 30%']]},
+      '<b>Teamwork and project management.</b>Work in a team of three handling three AI projects, and serve as project manager for one of them.',
+      '<b>Problem solving.</b>Look for solutions to real needs in the field, such as slow handling of machine breakdowns and maintenance schedules that still needed automating.',
+      '<b>Time management.</b>Balance studying, teaching, and organizational work at the same time.'
     ],
-    learning:['Project management and collaboration','Hands-on practice building AI systems','Statistical Process Control','Industry insight and non-technical skills','Corporate culture'],
+    learning:['Project management and collaboration','Empathy','Hands-on practice building AI systems','Statistical Process Control','Industry insight and non-technical skills','Corporate culture'],
     ideas:[
       ['Regular monitoring', 'of the AI systems that have been built.'],
       ['CI/CD', 'to minimize errors and conflicts and to automate deployment.'],
@@ -1357,10 +1381,11 @@ const pbCls = (i, tab) => 'items pb pb-' + tab + (tab === 'chal' && !TEAM[i].pai
 function renderPerson(id){
   const i = EID[id].person, t = TEAM[i];
   const tabs = [];
+  if (t.learning) tabs.push(['learn','Learning Outcomes']);
   if (t.plan) tabs.push(['plan','Target & Plan after Internship']);
   if (t.comp) tabs.push(['comp','Competence & Strength']);
   const tab = tabs.some(x => x[0] === state.tab[id]) ? state.tab[id] : tabs[0][0];
-  return head(`<img class="av" src="${t.photo}" alt="">`, 'Team member') + `<div class="who"><img class="av" src="${t.photo}" alt="${t.name}"><div><h2>${t.name}</h2><small>Intern IT · ${t.achievements.length} projects</small></div></div>
+  return head(`<img class="av" src="${t.photo}" alt="">`, 'Team member') + `<div class="who"><img class="av" src="${t.photo}" alt="${t.name}"><div><h2>${t.name}</h2></div></div>
     <div class="tabs">${tabs.map(x => `<button data-tab="${x[0]}" class="${x[0] === tab ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
     <div class="${pbCls(i, tab)}" id="pbody">${personBody(i, tab)}</div>`;
 }
@@ -1436,13 +1461,13 @@ function playLaptop(id, done){
     <div class="ln2"><b>✓</b> loading achievements.json · ${t.achievements.length} projects</div>
     <div class="ln2"><b>✓</b> loading challenges &amp; actions · ${(t.pairs || t.challenges).length} notes</div>
     <div class="ln2"><b>✓</b> loading learning &amp; ideas · ${t.learning.length + t.ideas.length} points</div><div class="pg"><i></i></div>`;
-  lapDone = done; lap.classList.remove('open','zoom','out'); void lap.offsetWidth; lap.classList.add('on');
+  lapDone = done; lap.classList.remove('open','zoomin','out'); void lap.offsetWidth; lap.classList.add('on');
   const T_ = (fn, ms) => lapTimers.push(setTimeout(fn, ms));
   T_(() => lap.classList.add('open'), 650);
-  T_(() => lap.classList.add('zoom'), 4300);
+  T_(() => lap.classList.add('zoomin'), 4300);
   T_(finishLaptop, 5000);
 }
-function finishLaptop(){ lapTimers.forEach(clearTimeout); lapTimers = []; lap.classList.add('out'); setTimeout(() => lap.classList.remove('on','open','zoom','out'), 500); const d = lapDone; lapDone = null; d && d(); }
+function finishLaptop(){ lapTimers.forEach(clearTimeout); lapTimers = []; lap.classList.add('out'); setTimeout(() => lap.classList.remove('on','open','zoomin','out'), 500); const d = lapDone; lapDone = null; d && d(); }
 function skipLaptop(){ if (lap.classList.contains('on') && lapDone) finishLaptop(); }
 $('#skip').onclick = skipLaptop;
 
