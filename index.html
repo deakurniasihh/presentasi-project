@@ -733,7 +733,7 @@ function solid(faces, ctr, col, o){
     let n = norm(cross(sub(P[1],P[0]), sub(P[2],P[0])));
     const m = [0,0,0]; P.forEach(p => { m[0]+=p[0]; m[1]+=p[1]; m[2]+=p[2]; }); m[0]/=P.length; m[1]/=P.length; m[2]/=P.length;
     if (dot(n, sub(m,c0)) < 0) n = [-n[0],-n[1],-n[2]];
-    OUT.push(Object.assign({P, n, m}, shade(n, col, o), {win:o && o.win}));
+    OUT.push(Object.assign({P, m, nv:n}, shade(n, col, o), {win:o && o.win})); /* nv: shade() returns its own n (night colour) */
   }
 }
 function box(x0,x1,y0,y1,z0,z1,col,o){
@@ -800,8 +800,7 @@ const PAD = rgb('#C4D9EA'), ROAD = rgb('#EDF4FA'), GOLDLN = rgb('#F5B323');
   const pad = (x,z,hw,hd) => { flat(rect(x-hw-.35,z-hd-.35,x+hw+.35,z+hd+.35), GOLDLN, .003); flat(rect(x-hw,z-hd,x+hw,z+hd), PAD, .005); };
   pad(-14,-7,5.4,3.9); pad(0,-7,5.4,3.9); pad(14,-7,5.4,3.9); pad(-7,2,3.7,2.8); pad(7,2,3.7,2.8);
   pad(-27.2,-7,3.4,3.4); pad(25,3,3.4,3); pad(25.5,-9.5,1.6,1.6);
-  /* blueprint grid and site boundary */
-  for (let i=-44;i<=44;i+=4) for (let s=-44;s<44;s+=4){ LINES.push({a:[i,0,s],b:[i,0,s+4],t:'g'}); LINES.push({a:[s,0,i],b:[s+4,0,i],t:'g'}); }
+  /* site boundary */
   const B = [[-33,-14],[33,-14],[33,12.5],[-33,12.5],[-33,-14]];
   for (let i=0;i<4;i++) for (let k=0;k<8;k++){ const p=B[i], q=B[i+1]; LINES.push({a:[p[0]+(q[0]-p[0])*k/8,.02,p[1]+(q[1]-p[1])*k/8], b:[p[0]+(q[0]-p[0])*(k+.5)/8,.02,p[1]+(q[1]-p[1])*(k+.5)/8], t:'b'}); }
 })();
@@ -917,7 +916,6 @@ GRD.unshift({P:[[-900,-.08,SEAZ],[900,-.08,SEAZ],[900,-.08,500],[-900,-.08,500]]
 [[-16.2,SEAZ,'#E9DFC4'],[SEAZ,-21,'#86D9D4'],[-21,-25,'#5DC9CF'],[-25,-30,'#3DB5CC'],[-30,-37,'#27A0C6'],[-37,-46,'#1C8DBD'],[-46,-60,'#1779B0'],[-60,-90,'#12679F'],[-90,FARZ,'#0E5A92']]
   .forEach(b => flat(rect(-900,Math.min(b[0],b[1]),900,Math.max(b[0],b[1])), rgb(b[2]), -.04));
 flat(rect(-170,-16.4,170,-16.1), rgb('#D3C7A6'), -.02);
-for (let i=LINES.length-1;i>=0;i--){ const l = LINES[i]; if (l.t === 'g' && (l.a[2] < SEAZ - .1 || l.b[2] < SEAZ - .1)) LINES.splice(i,1); }
 at(0,0,0);
 for (let x=-39;x<=39;x+=1.9){ blob(x + rr(-.4,.4), .15, SEAZ + .1 + rr(-.15,.15), rr(.8,1.2), rr(.4,.65), rr(.6,.9), [[132,148,160],[112,128,142],[150,164,174]][Math.floor(rr(0,3))], .2); }
 const JX = 9, JZ0 = SEAZ + .3, JZ1 = -38.5, HZ0 = -41.4, HZ1 = -38.4;
@@ -1122,7 +1120,15 @@ const state = {sel:null, night:0, nightT:0, started:false, seenLap:{}, tab:{}};
 let time = 0, last = performance.now(), vis = [];
 const col = (p, n) => n <= 0 ? p.ds : n >= 1 ? p.ns : `rgb(${p.d.map((v,i) => Math.round(v + (p.n[i]-v)*n))})`;
 function drawPoly(P, fill, alpha){
-  const pts = []; for (let i=0;i<P.length;i++){ const s = pr(P[i]); if (!s) return; pts.push(s); }
+  /* camera space; clip at the near plane (same .8 as pr) so a shape with a corner behind the camera is cut, not dropped */
+  const b = basis, NZ = .8;
+  let Q = P.map(p => { const d = [p[0]-b.pos[0], p[1]-b.pos[1], p[2]-b.pos[2]]; return [dot(d,b.r), dot(d,b.u), dot(d,b.f)]; });
+  if (Q.some(q => q[2] < NZ)){ const C = [];
+    for (let i=0;i<Q.length;i++){ const a = Q[i], c = Q[(i+1) % Q.length];
+      if (a[2] >= NZ) C.push(a);
+      if ((a[2] >= NZ) !== (c[2] >= NZ)){ const t = (NZ - a[2]) / (c[2] - a[2]); C.push([a[0]+(c[0]-a[0])*t, a[1]+(c[1]-a[1])*t, NZ]); } }
+    if (C.length < 3) return; Q = C; }
+  const pts = Q.map(q => [W/2 + cam.ox + q[0]/q[2]*F, H/2 - q[1]/q[2]*F]);
   cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]); for (let i=1;i<pts.length;i++) cx.lineTo(pts[i][0], pts[i][1]); cx.closePath();
   if (alpha !== undefined) cx.globalAlpha = alpha; cx.fillStyle = fill; cx.fill(); if (alpha !== undefined) cx.globalAlpha = 1;
 }
@@ -1196,7 +1202,7 @@ function frame(now){
   drawHaze(n);
   /* solid: cull, urut, gambar */
   vis.length = 0; const pos = basis.pos;
-  const consider = p => { const dx = p.m[0]-pos[0], dy = p.m[1]-pos[1], dz = p.m[2]-pos[2]; if (p.n[0]*-dx + p.n[1]*-dy + p.n[2]*-dz <= 0) return; p.dd = dx*dx+dy*dy+dz*dz; vis.push(p); };
+  const consider = p => { const dx = p.m[0]-pos[0], dy = p.m[1]-pos[1], dz = p.m[2]-pos[2]; if (p.nv[0]*-dx + p.nv[1]*-dy + p.nv[2]*-dz <= 0) return; p.dd = dx*dx+dy*dy+dz*dz; vis.push(p); };
   for (const p of SOL) consider(p);
   for (const p of dynPolys(dt)) consider(p);
   vis.sort((a,b) => b.dd - a.dd);
