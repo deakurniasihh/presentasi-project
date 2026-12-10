@@ -455,11 +455,24 @@ body.night .tm:hover{background:rgba(255,255,255,.08)}body.night .stats b{color:
 .it h4{font-size:21px}.it p,.it li{font-size:19px}.it .res{font-size:18px}.pmnote{font-size:19px}
 .og-r li{font-size:18px}.pj-ws span{font-size:18px}
 }
+/* intro: title reveal, then an iris opens onto the 3D site while the camera swoops in */
+#intro{position:fixed;inset:0;z-index:95;display:grid;place-items:center;text-align:center;color:#F4F8FC;cursor:pointer;
+  background:radial-gradient(1000px 700px at 50% 50%,#12385F,#06142B);clip-path:circle(150% at 50% 50%);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1)}
+#intro.out{clip-path:circle(0% at 50% 50%)}
+#intro small{display:block;font-size:15px;letter-spacing:.32em;text-transform:uppercase;font-weight:600;color:#7DD3FC;opacity:0;animation:inFade .7s .2s forwards}
+#intro h1{font-family:var(--serif);font-weight:400;font-size:clamp(48px,8vw,120px);line-height:1.05;letter-spacing:-.02em;margin:18px 0 22px}
+#intro h1 span{display:inline-block;opacity:0;transform:translateY(40px) rotate(6deg);animation:inChar .7s cubic-bezier(.2,.8,.2,1) forwards}
+#intro i{display:block;height:3px;width:0;margin:0 auto;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:3px;animation:inLine .8s .9s cubic-bezier(.6,0,.2,1) forwards}
+#intro p{margin-top:22px;font-size:20px;letter-spacing:.08em;color:#C9D9E8;opacity:0;animation:inFade .7s 1.3s forwards}
+@keyframes inChar{to{opacity:1;transform:none}}
+@keyframes inFade{to{opacity:1}}
+@keyframes inLine{to{width:min(420px,60vw)}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="intro" aria-hidden="true"><div><small>PT Merak Chemicals Indonesia</small><h1>Progress Report Intern IT</h1><i></i><p>Rafli · Dea · Frendy</p></div></div>
 <div id="pins"></div>
 
 <header class="top">
@@ -1105,7 +1118,7 @@ function updateWalker(dt){
 }
 
 /* ---- render ---- */
-const state = {sel:null, night:0, nightT:0, started:true, seenLap:{}, tab:{}};
+const state = {sel:null, night:0, nightT:0, started:false, seenLap:{}, tab:{}};
 let time = 0, last = performance.now(), vis = [];
 const col = (p, n) => n <= 0 ? p.ds : n >= 1 ? p.ns : `rgb(${p.d.map((v,i) => Math.round(v + (p.n[i]-v)*n))})`;
 function drawPoly(P, fill, alpha){
@@ -1225,7 +1238,7 @@ const ICON = {
 };
 const panel = $('#panel');
 const nextId = d => ORDER[(ORDER.indexOf(state.sel) + d + ORDER.length) % ORDER.length];
-const head = (dot, meta) => `<div class="ph"><span class="dot${dot.startsWith('<') ? ' pic' : ''}">${dot}</span>${meta}<button class="close" data-act="close" aria-label="Close">${ICON.x}</button></div>`;
+const head = (dot, meta) => `<div class="ph">${dot ? `<span class="dot${dot.startsWith('<') ? ' pic' : ''}">${dot}</span>${meta}` : ''}<button class="close" data-act="close" aria-label="Close">${ICON.x}</button></div>`;
 
 function orgChart(){
   const LH = 92, TOP = 8, W = 780;
@@ -1385,7 +1398,7 @@ function renderPerson(id){
   if (t.plan) tabs.push(['plan','Target & Plan after Internship']);
   if (t.comp) tabs.push(['comp','Competence & Strength']);
   const tab = tabs.some(x => x[0] === state.tab[id]) ? state.tab[id] : tabs[0][0];
-  return head(`<img class="av" src="${t.photo}" alt="">`, 'Team member') + `<div class="who"><img class="av" src="${t.photo}" alt="${t.name}"><div><h2>${t.name}</h2></div></div>
+  return head('', '') + `<div class="who"><img class="av" src="${t.photo}" alt="${t.name}"><div><h2>${t.name}</h2></div></div>
     <div class="tabs">${tabs.map(x => `<button data-tab="${x[0]}" class="${x[0] === tab ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
     <div class="${pbCls(i, tab)}" id="pbody">${personBody(i, tab)}</div>`;
 }
@@ -1472,6 +1485,16 @@ function skipLaptop(){ if (lap.classList.contains('on') && lapDone) finishLaptop
 $('#skip').onclick = skipLaptop;
 
 addEventListener('resize', resize); resize(); cam.dist = camT.dist; requestAnimationFrame(frame);
+/* intro: hold the camera high and turned away, then ease back home as the iris opens */
+(function intro(){
+  const el = $('#intro'), home = {...camT};
+  const done = () => { if (state.started) return; state.started = true; Object.assign(camT, home, {dist: homeDist()}); el.classList.add('out'); setTimeout(() => el.remove(), 1200); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); state.started = true; return; }
+  el.querySelector('h1').innerHTML = [...el.querySelector('h1').textContent].map((c,i) => `<span style="animation-delay:${.25 + i*.045}s">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+  Object.assign(camT, {dist: home.dist*2.4, yaw: home.yaw + 1.1, pitch: 1.25}); Object.assign(cam, camT);
+  el.addEventListener('click', done); addEventListener('keydown', done, {once:true});
+  setTimeout(done, 2600);
+})();
 if (location.hash.slice(1) && EID[location.hash.slice(1)]) { const h = location.hash.slice(1); const iv = setInterval(() => { if (state.started){ clearInterval(iv); select(h); } }, 200); }
 </script>
 </body>
