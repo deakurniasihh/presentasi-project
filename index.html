@@ -702,7 +702,8 @@ const C = {  /* 3D world colours, aligned with the MCCI palette */
   wall:rgb('#F2F8FC'), wall2:rgb('#D5E8F6'), blue:rgb('#0068B5'), navy:rgb('#12385F'), navy2:rgb('#0A2342'),
   teal:rgb('#00A19B'), green:rgb('#7CC142'), gold:rgb('#F5B323'), glass:rgb('#9ED6F5'), metal:rgb('#A9BCCD'),
   white:rgb('#FAFDFF'), trunk:rgb('#6B4B3A'), rock:rgb('#9FB6C8'), skin:rgb('#F2C9A5'),
-  path:rgb('#E9F8F1'), stone:rgb('#BCD8E6'), plaza:rgb('#C9F1DC'), plaza2:rgb('#A9E3C4'), water:rgb('#4FB6EE'), bank:rgb('#DDF3EA')
+  path:rgb('#E9F8F1'), stone:rgb('#BCD8E6'), plaza:rgb('#C9F1DC'), plaza2:rgb('#A9E3C4'), water:rgb('#4FB6EE'), bank:rgb('#DDF3EA'),
+  steel:rgb('#8FA3B5'), silver:rgb('#DCE5EC'), red:rgb('#D9452B'), conc:rgb('#B9C6D2')
 };
 const GROUND_D = [221,236,248], GROUND_N = [9,33,62];
 const sub = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
@@ -723,7 +724,7 @@ function shade(n, c, o){
   d = d.map(v => clamp(Math.round(v),0,255)); nt = nt.map(v => clamp(Math.round(v),0,255));
   return {d, n:nt, ds:`rgb(${d})`, ns:`rgb(${nt})`};
 }
-const SOL = [], GRD = [], LAMPS = [], PUFFS = [];
+const SOL = [], GRD = [], LAMPS = [], PUFFS = [], FLARES = [];
 let OUT = SOL, T = {cx:0, cz:0, rot:0};
 const at = (cx_, cz_, rot) => T = {cx:cx_, cz:cz_, rot:rot || 0};
 const tp = p => { const c = Math.cos(T.rot), s = Math.sin(T.rot); return [T.cx + p[0]*c + p[2]*s, p[1], T.cz - p[0]*s + p[2]*c]; };
@@ -794,16 +795,16 @@ const rect = (x0,z0,x1,z1) => [[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
 const PAD = rgb('#C4D9EA'), ROAD = rgb('#EDF4FA'), GOLDLN = rgb('#F5B323');
 (function buildGround(){
   /* front road and branches to each unit */
-  flat(rect(-31,ROADZ-1.6,31,ROADZ+1.6), ROAD, .006);
-  for (let x=-29;x<30;x+=3.2) flat(rect(x,ROADZ-.08,x+1.5,ROADZ+.08), GOLDLN, .012);
+  flat(rect(-51,ROADZ-1.6,51,ROADZ+1.6), ROAD, .006);
+  for (let x=-49;x<50;x+=3.2) flat(rect(x,ROADZ-.08,x+1.5,ROADZ+.08), GOLDLN, .012);
   ENT.forEach(e => { const sz = e.z + e.stop; if (e.z > 0) flat(rect(e.x-.9, sz, e.x+.9, ROADZ-1.5), ROAD, .007); else flat(rect(e.x-.9, sz, e.x+.9, ROADZ-1.5), ROAD, .007); });
   /* concrete pad for each unit */
   const pad = (x,z,hw,hd) => { flat(rect(x-hw-.35,z-hd-.35,x+hw+.35,z+hd+.35), GOLDLN, .003); flat(rect(x-hw,z-hd,x+hw,z+hd), PAD, .005); };
   pad(-14,-7,5.4,3.9); pad(0,-7,5.4,3.9); pad(14,-7,5.4,3.9); pad(-7,2,3.7,2.8); pad(7,2,3.7,2.8);
   pad(-27.2,-7,3.4,3.4); pad(25,3,3.4,3); pad(25.5,-9.5,1.6,1.6);
   /* site boundary */
-  const B = [[-33,-14],[33,-14],[33,12.5],[-33,12.5],[-33,-14]];
-  for (let i=0;i<4;i++) for (let k=0;k<8;k++){ const p=B[i], q=B[i+1]; LINES.push({a:[p[0]+(q[0]-p[0])*k/8,.02,p[1]+(q[1]-p[1])*k/8], b:[p[0]+(q[0]-p[0])*(k+.5)/8,.02,p[1]+(q[1]-p[1])*(k+.5)/8], t:'b'}); }
+  const B = [[-52,-14],[52,-14],[52,12.5],[-52,12.5],[-52,-14]];
+  for (let i=0;i<4;i++) for (let k=0;k<12;k++){ const p=B[i], q=B[i+1]; LINES.push({a:[p[0]+(q[0]-p[0])*k/12,.02,p[1]+(q[1]-p[1])*k/12], b:[p[0]+(q[0]-p[0])*(k+.5)/12,.02,p[1]+(q[1]-p[1])*(k+.5)/12], t:'b'}); }
 })();
 function pipe(pts, y, th, col, flow){
   for (let i=0;i<pts.length-1;i++){ const a=pts[i], b=pts[i+1];
@@ -878,7 +879,8 @@ function hedge(x0,x1,z){ for (let x=x0;x<=x1;x+=1.6){ at(x,z,0); blob(0,.35,0,.7
 /* colour zones on top of the sheet */
 flat(rect(-31,-13.6,31,-3.2), rgb('#CFE2F2'), .001); flat(rect(-31,-3.2,31,5.6), rgb('#D6E8F5'), .001);
 flat(rect(-33,-12,-22,0.2), rgb('#CDEDE8'), .0015); flat(rect(21,-12,33,6.2), rgb('#CDEDE8'), .0015);
-flat(rect(-33,10,33,13.2), rgb('#D4F0C8'), .001); flat(rect(-40,-14,-33,13.2), rgb('#D4F0C8'), .001); flat(rect(33,-14,40,13.2), rgb('#D4F0C8'), .001);
+flat(rect(-33,10,33,13.2), rgb('#D4F0C8'), .001); flat(rect(-62,-14,-52,13.2), rgb('#D4F0C8'), .001); flat(rect(52,-14,62,13.2), rgb('#D4F0C8'), .001);
+flat(rect(-51.5,-13.6,-33.5,6.4), rgb('#CFE2F2'), .001); flat(rect(33.5,-13.6,51.5,6.4), rgb('#CFE2F2'), .001);
 for (let i=0;i<7;i++) flat(rect(-1.4+i*.45, ROADZ-1.55, -1.4+i*.45+.22, ROADZ+1.55), rgb('#C3D3E2'), .009);
 /* warehouse, substation, guard post, spherical tank, extra pipe rack */
 at(-24.5,3.4,0); box(-4.2,4.2,0,2.6,-2.2,2.2,C.wall2); gable(-4.2,4.2,2.6,1.3,-2.2,2.2,C.navy,.3); [-2.6,0,2.6].forEach(x => box(x-.9,x+.9,0,1.9,2.18,2.26,C.teal)); shd(-24.5,3.4,4.6,2.8,3.4);
@@ -892,10 +894,105 @@ pipe([[-30,-13.2],[28,-13.2]], 3.5, .1, C.gold, [245,179,35]); pipe([[-30,-13.9]
 [-22,-9,5,18].forEach(x => { box(x-.12,x+.12,0,4.1,-14.1,-13.9,C.metal); box(x-.12,x+.12,0,3.5,-13.4,-13.2,C.metal); });
 pipe([[22,-9.8],[22,-6.6],[19.2,-6.6]], 1.3, .1, C.blue, [56,182,238]);
 tank(-22,-11,1.3,2.4); tank(-19,-11.4,1.3,2.2);
+/* ---- kompleks petrokimia: cracker, kolom distilasi, flare, silo polimer, cooling tower, tank farm ---- */
+at(0,0,0);
+const strip = (x,z,h) => box(x-.06,x+.06,0,h,z-.2,z+.2,C.gold); /* tangga sebagai satu strip: rung per anak tangga terlalu banyak poligon */
+const FIRE = {em:true, dayC:[255,150,70]};
+/* silinder tanpa tutup (pagar pengaman melingkar) */
+function hoop(x,z,r,y0,y1,col,N){ const f = []; for (let i=0;i<N;i++){ const a0=i/N*Math.PI*2, a1=(i+1)/N*Math.PI*2; f.push([[x+r*Math.cos(a0),y0,z+r*Math.sin(a0)],[x+r*Math.cos(a1),y0,z+r*Math.sin(a1)],[x+r*Math.cos(a1),y1,z+r*Math.sin(a1)],[x+r*Math.cos(a0),y1,z+r*Math.sin(a0)]]); } solid(f, [x,(y0+y1)/2,z], col); }
+/* icosahedron dibagi sekali: 80 sisi, bola tangki terlihat bulat */
+const GEO = (() => { const md = (a,b) => norm([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]), o = [];
+  IF.forEach(f => { const [a,b,c] = f.map(i => IV[i]), ab = md(a,b), bc = md(b,c), ca = md(c,a); o.push([a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]); }); return o; })();
+const gsphere = (x,y,z,r,col) => solid(GEO.map(f => f.map(v => [x+v[0]*r, y+v[1]*r, z+v[2]*r])), [x,y,z], col);
+/* pipa bulat sepanjang sumbu x, dipotong per 4.5 m supaya urutan gambar (painter) tidak salah */
+function xpipe(x0,x1,y,z,r,col,flow){ for (let a=x0; a<x1-.01; a+=4.5) hcyl(a, Math.min(x1,a+4.5), y, z, r, col, 6); if (flow) FLOWS.push({pts:[[x0,y,z],[x1,y,z]], col:flow}); }
+function spiral(x,z,r,h,a0,col){ /* tangga spiral tangki: stringer + railing */
+  const N = 6, sw = 1.7; for (let i=0;i<N;i++){ const t0=i/N, t1=(i+1)/N, A0=a0+t0*sw, A1=a0+t1*sw, R=r+.3, p = (A,y) => [x+R*Math.cos(A), y, z+R*Math.sin(A)];
+    solid([[p(A0,t0*h), p(A1,t1*h), p(A1,t1*h+.22), p(A0,t0*h+.22)]], [x,t0*h,z], col);
+    solid([[p(A0,t0*h+.8), p(A1,t1*h+.8), p(A1,t1*h+.88), p(A0,t0*h+.88)]], [x,t0*h,z], col); } }
+function column(x,z,r,h){
+  cyl(x,z,r+.25,0,.7,C.conc,10); cyl(x,z,r,.7,h,C.silver,12); cone(x,z,r,h,r*.7,C.silver,12);
+  for (let y=4;y<h-1;y+=4){ cyl(x,z,r+.5,y,y+.12,C.steel,12); hoop(x,z,r+.48,y+.85,y+.92,C.gold,12); }
+  hoop(x,z,r+.5,h-.2,h-.12,C.gold,12);
+  box(x-r-.35,x-r-.2,0,h-.6,z-.08,z+.08,C.steel); box(x-.08,x+.08,h*.5,h*.5+.15,z-r-.35,z-r,C.steel); box(x-.08,x+.08,h*.8,h*.8+.15,z+r,z+r+.35,C.steel);
+  box(x-.06,x+.06,h+r*.7,h+r*.7+.9,z-.06,z+.06,C.steel); box(x-.06,x+.7,h+r*.7+.8,h+r*.7+.9,z-.06,z+.06,C.steel);
+  hcyl(x-.9,x+.9,1.1,z+r+.8,.38,C.silver,8); [x-.7,x+.7].forEach(a => box(a-.1,a+.1,0,.75,z+r+.6,z+r+1,C.steel));
+  strip(x+r+.25,z-.4,h-.3); shd(x,z,r*1.8,r*1.4,h); }
+function stack(x,z,r,h){ cyl(x,z,r,0,h,C.white,8); [h-1.4,h*.62].forEach(y => cyl(x,z,r+.03,y,y+.7,C.red,8)); hoop(x,z,r+.35,h*.75,h*.75+.08,C.gold,8); cyl(x,z,r+.35,h*.75-.75,h*.75-.65,C.steel,8); }
+function furnace(x,z){
+  box(x-.95,x+.95,0,4.4,z-1.6,z+1.6,C.steel); box(x-.97,x+.97,4.0,4.4,z-1.62,z+1.62,C.red);
+  [-1.1,-.35,.4,1.15].forEach(dz => [-1,1].forEach(s => box(x+s*.95-.03,x+s*.95+.03,.45,.75,z+dz-.15,z+dz+.15,C.navy2,FIRE)));
+  box(x-1.25,x+1.25,4.4,4.52,z-1.9,z+1.9,C.steel); hoop(x,z,1.9,5.1,5.16,C.gold,8);
+  box(x-.6,x+.6,4.52,6.6,z-.9,z+.9,C.silver); box(x-.35,x+.35,6.6,7.3,z-.5,z+.5,C.steel); stack(x,z,.32,12.5);
+  box(x-.95,x-.85,0,4.4,z+1.6,z+1.8,C.gold); shd(x,z,1.4,2,6); }
+function ftank(x,z,r,h){
+  cyl(x,z,r+.15,0,.15,C.conc,12); cyl(x,z,r,0,h-.02,C.white,14); cyl(x,z,r-.03,h-.02,h,C.metal,14); cyl(x,z,r+.05,h*.42,h*.42+.3,C.blue,14); cyl(x,z,r+.1,h-.4,h-.15,C.steel,14);
+  cyl(x,z,r*.32,h,h+.05,C.steel,8); hoop(x,z,r,h+.55,h+.62,C.gold,14);
+  spiral(x,z,r,h,.6 + (x*7.3 % 3),C.gold); box(x-.1,x+.1,h-.2,h-.1,z-r+.4,z+r-.4,C.steel);
+  box(x+r-.05,x+r+.35,0,.5,z-.25,z+.25,C.steel); shd(x,z,r*1.15,r,h); }
+function sphere(x,z,r){ const y = r + 1.1;
+  gsphere(x,y,z,r,C.white); cyl(x,z,r+.03,y-.12,y+.12,C.blue,16);
+  [0,1,2,3,4,5,6,7].forEach(i => { const a = i/8*Math.PI*2; cyl(x+Math.cos(a)*r*.9,z+Math.sin(a)*r*.9,.12,0,y,C.steel,5); });
+  cyl(x,z,.7,y+r-.05,y+r+.1,C.steel,8); hoop(x,z,.7,y+r+.6,y+r+.66,C.gold,8);
+  const sx = x + r + .8; [[-.35,-.35],[.35,-.35],[-.35,.35],[.35,.35]].forEach(q => box(sx+q[0]-.05,sx+q[0]+.05,0,y+r,z+q[1]-.05,z+q[1]+.05,C.steel));
+  for (let ly=1.6; ly<y+r; ly+=1.6) box(sx-.42,sx+.42,ly,ly+.08,z-.42,z+.42,C.gold);
+  box(x+.6,sx-.4,y+r-.05,y+r+.05,z-.2,z+.2,C.gold); shd(x,z,r*1.2,r,y+r); }
+function silo(x,z){ cyl(x,z,1.15,0,1.8,C.steel,10); cyl(x,z,1.1,1.8,10.4,C.white,12); cyl(x,z,1.14,6,6.3,C.blue,12); cone(x,z,1.1,10.4,.7,C.silver,12); hoop(x,z,1.12,11,11.06,C.gold,10); box(x+1.08,x+1.2,1.8,10.4,z-.2,z+.2,C.gold); }
+function cell(x,z){ box(x-1.4,x+1.4,0,3,z-1.4,z+1.4,C.conc); box(x-1.45,x+1.45,2.7,3,z-1.45,z+1.45,C.steel);
+  [.5,1.3,2.1].forEach(y => box(x-1.2,x+1.2,y,y+.35,z+1.38,z+1.48,C.navy2)); cyl(x,z,1.05,3,3.9,C.silver,12); hoop(x,z,1.45,3.55,3.6,C.gold,8); PUFFS.push({p:[x,4.4,z], t:(x*.37) % 1}); }
+function exch(x,z){ hcyl(x,x+2.4,.9,z,.42,C.silver,8); hcyl(x-.25,x,.9,z,.5,C.steel,8); [x+.4,x+2].forEach(a => box(a-.12,a+.12,0,.55,z-.4,z+.4,C.conc)); box(x+1,x+1.2,.9,1.6,z-.08,z+.08,C.steel); }
+function pump(x,z){ box(x-.5,x+.5,0,.18,z-.3,z+.3,C.conc); hcyl(x-.4,x+.05,.45,z,.24,C.blue,8); cyl(x+.25,z,.2,.18,.62,C.steel,8); box(x+.2,x+.3,.62,1.4,z-.05,z+.05,C.steel); }
+function rack(x0,x1,z0,z1){ /* rak pipa 2 tingkat: portal baja tiap 4.5 m */
+  for (let x=x0; x<=x1+.01; x+=4.5){ [z0,z1].forEach(z => box(x-.13,x+.13,0,4.5,z-.13,z+.13,C.steel)); [2.5,3.7,4.5].forEach(y => box(x-.12,x+.12,y-.14,y,z0,z1,C.steel)); }
+  [[x0,x1,2.5,z0],[x0,x1,2.5,z1],[x0,x1,4.5,z0],[x0,x1,4.5,z1]].forEach(b => box(b[0],b[1],b[2]-.12,b[2],b[3]-.08,b[3]+.08,C.steel)); }
+function finfan(x0,x1,z0,z1){ box(x0,x1,4.5,5.3,z0,z1,C.metal); box(x0-.05,x1+.05,5.3,5.42,z0-.05,z1+.05,C.steel);
+  for (let x=x0+1.1; x<x1-.5; x+=2.2) cyl(x,(z0+z1)/2,.8,5.42,5.62,C.navy2,10); }
+function car(x,z,col,rot){ at(x,z,rot||0); box(-.45,.45,.12,.62,-1,1,col); box(-.4,.4,.62,1.0,-.55,.45,C.glass,{em:true,dayC:C.glass,win:true}); box(-.42,.42,.95,1.05,-.6,.5,col); at(0,0,0); }
+function dike(x0,z0,x1,z1){ flat(rect(x0,z0,x1,z1), rgb('#C9D4DE'), .004);
+  const seg = (a,b,h) => { const n = Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4); for (let i=0;i<n;i++){ const p=[a[0]+(b[0]-a[0])*i/n, a[1]+(b[1]-a[1])*i/n], q=[a[0]+(b[0]-a[0])*(i+1)/n, a[1]+(b[1]-a[1])*(i+1)/n]; box(Math.min(p[0],q[0])-.12,Math.max(p[0],q[0])+.12,0,h,Math.min(p[1],q[1])-.12,Math.max(p[1],q[1])+.12,C.conc); } };
+  seg([x0,z0],[x1,z0],.55); seg([x1,z0],[x1,z1],.55); seg([x1,z1],[x0,z1],.55); seg([x0,z1],[x0,z0],.55); }
+
+/* barat: unit cracker (furnace + kolom), rak pipa dengan fin-fan cooler, exchanger & pompa, tangki bola */
+flat(rect(-51.2,-12.6,-38.8,-8.4), rgb('#C3CFDA'), .004);
+[-50,-47.6,-45.2,-42.8,-40.4].forEach(x => furnace(x,-10.5));
+box(-51,-39.4,8.6,8.8,-10.7,-10.3,C.steel); /* header di atas furnace */
+rack(-51,-33,-7.7,-5.5);
+xpipe(-51,-30.2,2.5+.27,-7.3,.25,C.gold,[245,179,35]); xpipe(-51,-30.2,2.5+.22,-6.7,.2,C.steel); xpipe(-51,-30.2,2.5+.18,-6.2,.16,C.blue,[56,182,238]); xpipe(-51,-33,2.5+.15,-5.8,.13,C.silver);
+xpipe(-51,-33,3.7+.2,-7.2,.18,C.teal); xpipe(-51,-33,3.7+.16,-6.5,.14,C.silver); xpipe(-51,-33,3.7+.22,-5.9,.2,C.white);
+finfan(-49.5,-42.8,-7.8,-5.4); finfan(-41.5,-35.3,-7.8,-5.4);
+[[-49,-3.4,1.1,12],[-46,-3,.8,9.5],[-43.2,-3.7,1.25,13.5],[-40.4,-3.1,.7,8],[-37.4,-3.5,.9,10.5]].forEach(c => { column(...c); box(c[0]-.07,c[0]+.07,3.7,c[3]*.85,c[1]-c[2]-.3,c[1]-c[2]-.16,C.gold); box(c[0]-.07,c[0]+.07,3.7,3.84,c[1]-c[2]-.3,-5.5,C.gold); });
+[-50.5,-47,-43.5,-40].forEach(x => exch(x,.4)); [-49.2,-45.7,-42.2,-38.7].forEach(x => pump(x,1.8));
+sphere(-48,4.2,2.3); sphere(-42.2,4.2,2.3); sphere(-37.2,4.4,1.6);
+/* timur: flare stack + knock-out drum, silo polimer, gudang bagging, kolom, cooling tower, parkir */
+cyl(49,-11,.4,0,19,C.steel,8); for (let y=2;y<18;y+=4) cyl(49,-11,.44,y,y+1.6,C.red,8); cyl(49,-11,.55,19,19.6,C.metal,8);
+[[-1,-1],[1,-1],[0,1.2]].forEach(q => { box(49+q[0]*1.6-.08,49+q[0]*1.6+.08,0,15,-11+q[1]*1.6-.08,-11+q[1]*1.6+.08,C.steel); });
+for (let y=4;y<=15;y+=5.5){ cyl(49,-11,1.9,y,y+.12,C.steel,10); hoop(49,-11,1.9,y+.8,y+.86,C.gold,10); }
+hcyl(43.6,47,1.3,-11.6,.9,C.silver,10); [44.2,46.4].forEach(a => box(a-.15,a+.15,0,.6,-12.3,-10.9,C.conc)); box(47,48.8,1.2,1.5,-11.75,-11.45,C.steel);
+FLARES.push([49,20.4,-11]); LAMPS.push({p:[49,20,-11], beacon:true}); shd(49,-11,1.6,1.4,16);
+[36.4,39,41.6].forEach(x => [-9.6,-6.8].forEach(z => silo(x,z)));
+box(35.2,42.8,10.9,11.5,-8.5,-7.9,C.steel);
+[35.4,42.6].forEach(x => box(x-.05,x+.05,11.5,12.1,-8.5,-7.9,C.gold)); box(35.2,42.8,12.05,12.12,-8.25,-8.15,C.gold); shd(39,-8.2,4.4,2.6,10);
+at(39,-2.4,0); box(-3.6,3.6,0,3,-1.8,1.8,C.wall2); gable(-3.6,3.6,3,1.1,-1.8,1.8,C.blue,.3); [-1.8,1.8].forEach(x => box(x-.9,x+.9,0,2,1.78,1.86,C.navy)); [-3,-.6,.6,3].forEach(x => box(x-.3,x+.3,2.2,2.6,1.78,1.84,C.glass,{em:true,dayC:C.glass,win:true})); shd(39,-2.4,4,2.2,3.5); at(0,0,0);
+column(46.5,-3.2,1,11); column(49.6,-2.4,.7,8.5);
+[37,40,43,46].forEach(x => cell(x,3.6)); shd(41.5,3.6,6.4,1.8,4); xpipe(35.6,47.4,1.2,5.4,.2,C.blue,[56,182,238]);
+pipe([[28,-12.6],[47,-12.6]], 3.5, .12, C.gold, null); pipe([[43.5,-12.6],[43.5,-8.1],[42.8,-8.1]], 3.5, .1, C.gold, null);
+/* depan (seberang rel): tank farm dengan tanggul, tangki bola LPG, gantry truk & parkir */
+flat(rect(-49,15.6,49,17), ROAD, .006); for (let x=-47;x<48;x+=3.2) flat(rect(x,16.26,x+1.5,16.34), GOLDLN, .009);
+flat(rect(-49,17,49,27.4), rgb('#D6E8F5'), .001);
+dike(-47.6,17.2,-13.6,26.8); dike(13.6,17.2,47.6,26.8);
+[-44.6,-39,-33.4,-27.8,-22.2,-16.6].forEach(x => [19.6,24.4].forEach(z => ftank(x,z,2.25,3.2)));
+[16.6,22.2,27.8,33.4,39,44.6].forEach(x => [19.6,24.4].forEach(z => ftank(x,z,2.25,3.2)));
+sphere(-5.4,20.6,2); sphere(3.2,20.6,2);
+flat(rect(-11,23.6,11,27.2), rgb('#C3CFDA'), .004);
+box(-9,9,4.2,4.4,23.9,26.9,C.metal); for (let x=-8.6;x<=8.7;x+=4.3) [24.2,26.6].forEach(z => box(x-.12,x+.12,0,4.2,z-.12,z+.12,C.steel)); [23.8,26.9].forEach(z => box(-9.1,9.1,4.2,4.5,z,z+.1,C.gold));
+[[-4.5,24.6,0],[4.5,26.2,1],[4.5,24.6,0]].forEach(v => { SOL.push(...vehicle(v[0],v[1],1,v[2])); at(0,0,0); }); [-4.3,0,4.3].forEach(x => box(x-.07,x+.07,2.2,4.2,25.33,25.47,C.gold));
+[[-11.8,18.4],[-11.8,20.6],[-11.8,22.8],[11.8,18.4],[11.8,20.6]].forEach((p,i) => car(p[0],p[1],[C.white,C.blue,C.metal,C.navy,C.red][i],Math.PI/2));
+pipe([[-47,15.2],[47,15.2]], 2.2, .12, C.gold, [245,179,35]); pipe([[0,15.2],[0,13.4]], 2.2, .12, C.gold, null);
+at(0,0,0);
 /* garden: trees along the site edge */
-for (let i=0;i<46;i++){ const x = rr(-39,39), z = rr(16,25); (rnd()<.5 ? pine : roundTree)(x, z, rr(.9,1.4)); }
-for (let i=0;i<26;i++){ const x = (rnd()<.5?-1:1)*rr(36,44), z = rr(-14,14); (rnd()<.5 ? pine : roundTree)(x, z, rr(.9,1.4)); }
-for (let i=0;i<16;i++){ const x = rr(-40,40), z = rr(-16.9,-15.2); if (Math.abs(x-9) < 3) continue; (rnd()<.55 ? pine : roundTree)(x, z, rr(.9,1.3)); }
+for (let i=0;i<40;i++){ const x = rr(-56,56), z = rr(29,40); (rnd()<.5 ? pine : roundTree)(x, z, rr(.9,1.4)); }
+for (let i=0;i<26;i++){ const x = (rnd()<.5?-1:1)*rr(54,62), z = rr(-14,30); (rnd()<.5 ? pine : roundTree)(x, z, rr(.9,1.4)); }
+for (let i=0;i<22;i++){ const x = rr(-56,56), z = rr(-16.9,-15.2); if (Math.abs(x-9) < 3) continue; (rnd()<.55 ? pine : roundTree)(x, z, rr(.9,1.3)); }
 
 /* tiang bendera MCCI */
 const FLAGS = [{x:-12.6,z:6.6,d:-1},{x:12.6,z:6.6,d:1}];
@@ -907,7 +1004,7 @@ at(0,0,0);
 const RAILZ = 12.2;
 flat(rect(-90,RAILZ-1.05,90,RAILZ+1.05), rgb('#CBD1D8'), .004); flat(rect(-90,RAILZ-.75,90,RAILZ+.75), rgb('#B7BFC8'), .005);
 at(0,0,0);
-for (let x=-48; x<=48; x+=1.15) box(x-.13,x+.13,.02,.12,RAILZ-.95,RAILZ+.95,C.trunk);
+for (let x=-60; x<=60; x+=1.15) box(x-.13,x+.13,.02,.12,RAILZ-.95,RAILZ+.95,C.trunk);
 [-.55,.55].forEach(dz => { box(-90,90,.12,.24,RAILZ+dz-.07,RAILZ+dz+.07,C.metal); });
 [[-31],[31]].forEach(p => { box(p[0]-.5,p[0]+.5,0,.5,RAILZ-.6,RAILZ+.6,C.navy2); box(p[0]-.4,p[0]+.4,.5,.7,RAILZ-.5,RAILZ+.5,C.gold); });
 /* ---- sea, shore, jetty and ships behind the plant ---- */
@@ -957,7 +1054,7 @@ let W, H, F, DPR;
 const cam = {tx:0, ty:1.5, tz:-6, yaw:0, pitch:.82, dist:70, ox:0};
 const camT = {tx:0, ty:1.5, tz:-6, yaw:0, pitch:.82, dist:70, ox:0};
 let basis = null;
-function homeDist(){ return Math.max(70, F * 94 / (W * .93)); }
+function homeDist(){ return Math.max(80, F * 110 / (W * .93)); }
 function resize(){
   DPR = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; F = H * 1.15;
   cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR,0,0,DPR,0,0);
@@ -1119,10 +1216,23 @@ function updateWalker(dt){
 /* ---- render ---- */
 const state = {sel:null, night:0, nightT:0, started:false, seenLap:{}, tab:{}};
 let time = 0, last = performance.now(), vis = [];
-const col = (p, n) => n <= 0 ? p.ds : n >= 1 ? p.ns : `rgb(${p.d.map((v,i) => Math.round(v + (p.n[i]-v)*n))})`;
+/* warna transisi siang/malam di-cache per 1/48 langkah: tanpa ini ribuan string dibuat tiap frame */
+const col = (p, n) => { if (n <= 0) return p.ds; if (n >= 1) return p.ns; const k = Math.round(n*48);
+  if (p.ck !== k){ p.ck = k; const t = k/48; p.cs = `rgb(${Math.round(p.d[0]+(p.n[0]-p.d[0])*t)},${Math.round(p.d[1]+(p.n[1]-p.d[1])*t)},${Math.round(p.d[2]+(p.n[2]-p.d[2])*t)})`; } return p.cs; };
+const DPX = new Float64Array(64), DPY = new Float64Array(64);
 function drawPoly(P, fill, alpha){
   /* camera space; clip at the near plane (same .8 as pr) so a shape with a corner behind the camera is cut, not dropped */
   const b = basis, NZ = .8;
+  /* jalur cepat: tanpa alokasi array, dan poligon di luar layar dilewati */
+  const o = b.pos, r = b.r, u = b.u, f = b.f, n = P.length, X = DPX, Y = DPY;
+  let ok = n <= 64, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let i=0; ok && i<n; i++){ const p = P[i], dx = p[0]-o[0], dy = p[1]-o[1], dz = p[2]-o[2], z = dx*f[0]+dy*f[1]+dz*f[2];
+    if (z < NZ){ ok = false; break; }
+    const sx = W/2 + cam.ox + (dx*r[0]+dy*r[1]+dz*r[2])/z*F, sy = H/2 - (dx*u[0]+dy*u[1]+dz*u[2])/z*F; X[i] = sx; Y[i] = sy;
+    if (sx < x0) x0 = sx; if (sx > x1) x1 = sx; if (sy < y0) y0 = sy; if (sy > y1) y1 = sy; }
+  if (ok){ if (x1 < 0 || x0 > W || y1 < 0 || y0 > H) return;
+    cx.beginPath(); cx.moveTo(X[0], Y[0]); for (let i=1;i<n;i++) cx.lineTo(X[i], Y[i]); cx.closePath();
+    if (alpha !== undefined) cx.globalAlpha = alpha; cx.fillStyle = fill; cx.fill(); if (alpha !== undefined) cx.globalAlpha = 1; return; }
   let Q = P.map(p => { const d = [p[0]-b.pos[0], p[1]-b.pos[1], p[2]-b.pos[2]]; return [dot(d,b.r), dot(d,b.u), dot(d,b.f)]; });
   if (Q.some(q => q[2] < NZ)){ const C = [];
     for (let i=0;i<Q.length;i++){ const a = Q[i], c = Q[(i+1) % Q.length];
@@ -1158,28 +1268,97 @@ function drawFlags(n){
   }
 }
 
-/* ---- langit: gradien, matahari/bulan, awan, bintang ---- */
-const STARS = Array.from({length:90}, () => ({x:rnd(), y:rnd()*.9, r:rnd()*1.4+.4, ph:rnd()*6.3}));
-const SKYC = [{p:0,d:[88,174,232],n:[2,8,24]},{p:.55,d:[150,206,244],n:[8,26,58]},{p:1,d:[226,243,252],n:[22,58,104]}];
+/* ---- langit: kubah langit terikat azimuth, jadi stabil saat kamera diputar ---- */
+const TAU = Math.PI * 2;
+let sseed = 11; const srnd = () => { sseed = sseed + 0x6D2B79F5 | 0; let t = Math.imul(sseed ^ sseed >>> 15, 1 | sseed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const STARS = Array.from({length:260}, () => ({a:srnd()*TAU, y:srnd()*.9, r:srnd()*1.3+.4, ph:srnd()*6.3}));
+const SKYC = [{p:0,d:[62,140,214],n:[2,8,24]},{p:.5,d:[128,190,240],n:[8,26,58]},{p:.85,d:[198,226,248],n:[22,58,104]},{p:1,d:[252,238,214],n:[30,66,112]}];
 const mix = (a,b,k) => a.map((v,i) => Math.round(v + (b[i]-v)*k));
-const SKYCL = Array.from({length:9}, (_,i) => ({x:rnd()*1.2, y:.05+rnd()*.85, s:.6+rnd()*.9, sp:6+rnd()*9, o:.55+rnd()*.35}));
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const SUN_A = -.38, MOON_A = -.62;
+/* sudut kamera relatif terhadap azimuth dunia, -PI..PI */
+const dAz = a => { const d = (cam.yaw - a) % TAU; return d > Math.PI ? d - TAU : d < -Math.PI ? d + TAU : d; };
+const skyX = a => { const d = dAz(a); return Math.abs(d) < 1.3 ? W/2 + cam.ox + Math.tan(d) * F : null; };
+/* garis horizon diukur di arah pandang kamera, bukan satu titik tetap, jadi tidak loncat saat diputar */
+function skyBand(){
+  const R = Math.max(60, cam.tz - FARZ), p = pr([cam.tx - Math.sin(cam.yaw)*R, 0, cam.tz - Math.cos(cam.yaw)*R]), hr = p ? p[1] : -9999, lo = H*.2;
+  return {band: Math.min(H, Math.max(lo, hr)), w: clamp01(1 - hr/lo)};
+}
+/* sprite awan dan matahari/bulan digambar sekali, lalu di-drawImage tiap frame */
+function mkCanvas(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function puff(g, p, top, mid, edge){
+  const gr = g.createRadialGradient(p.x - p.r*.3, p.y - p.r*.4, p.r*.1, p.x, p.y, p.r);
+  gr.addColorStop(0, `rgba(${top},1)`); gr.addColorStop(.55, `rgba(${mid},.96)`); gr.addColorStop(1, `rgba(${edge},0)`);
+  g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill();
+}
+function cloudSprite(v, night){
+  const w = 440, h = 170, c = mkCanvas(w,h), g = c.getContext('2d'), N = 10 + v*2, P = [];
+  for (let i = 0; i < N; i++){ const t = i/(N-1), bell = Math.sin(t*Math.PI); P.push({x:56 + t*(w-112) + (srnd()-.5)*18, r:20 + bell*(30 + srnd()*16), y:h*.66 - bell*(14 + srnd()*30)}); }
+  for (let i = 0; i < 5; i++) P.push({x:120 + srnd()*(w-240), r:22 + srnd()*14, y:h*.62 - 26 - srnd()*26});
+  const top = night ? '150,172,214' : '255,255,255', mid = night ? '86,108,158' : '234,243,255', edge = night ? '36,54,96' : '170,194,228';
+  for (const p of P) puff(g, p, top, mid, edge);
+  g.globalCompositeOperation = 'source-atop';
+  const sh = g.createLinearGradient(0,h*.38,0,h*.82); sh.addColorStop(0,'rgba(0,0,0,0)'); sh.addColorStop(1, night ? 'rgba(6,14,40,.55)' : 'rgba(120,146,188,.55)'); g.fillStyle = sh; g.fillRect(0,0,w,h);
+  g.globalCompositeOperation = 'destination-out';
+  const fl = g.createLinearGradient(0,h*.74,0,h*.9); fl.addColorStop(0,'rgba(0,0,0,0)'); fl.addColorStop(1,'rgba(0,0,0,1)'); g.fillStyle = fl; g.fillRect(0,0,w,h);
+  return c;
+}
+const CLSPR = [0,1,2,3].map(v => [cloudSprite(v,false), cloudSprite(v,true)]);
+const SKYCL = Array.from({length:26}, (_,i) => ({a:i/26*TAU + srnd()*.18, y:srnd(), s:.75 + srnd()*.8, sp:.003 + srnd()*.005, o:.6 + srnd()*.35, v:i%4}));
+const SUNSPR = (() => {
+  const S = 512, c = mkCanvas(S,S), g = c.getContext('2d'), m = S/2;
+  let r = g.createRadialGradient(m,m,0,m,m,m); r.addColorStop(0,'rgba(255,238,176,.7)'); r.addColorStop(.12,'rgba(255,218,140,.38)'); r.addColorStop(.4,'rgba(255,180,100,.1)'); r.addColorStop(1,'rgba(255,160,90,0)'); g.fillStyle = r; g.fillRect(0,0,S,S);
+  g.translate(m,m);
+  for (let i = 0; i < 16; i++){ const L = i%2 ? m*.62 : m*.95; g.save(); g.rotate(i*TAU/16 + .2); const rg = g.createLinearGradient(0,0,L,0); rg.addColorStop(0,'rgba(255,240,190,.32)'); rg.addColorStop(1,'rgba(255,240,190,0)'); g.fillStyle = rg; g.beginPath(); g.moveTo(0,-5); g.lineTo(L,-1); g.lineTo(L,1); g.lineTo(0,5); g.fill(); g.restore(); }
+  r = g.createRadialGradient(0,0,10,0,0,64); r.addColorStop(0,'rgba(255,240,180,.9)'); r.addColorStop(1,'rgba(255,220,140,0)'); g.fillStyle = r; g.beginPath(); g.arc(0,0,64,0,7); g.fill();
+  r = g.createRadialGradient(0,0,0,0,0,20); r.addColorStop(0,'#FFFFF8'); r.addColorStop(.7,'#FFF4C4'); r.addColorStop(1,'#FFE08A'); g.fillStyle = r; g.beginPath(); g.arc(0,0,20,0,7); g.fill();
+  return c;
+})();
+const MOONSPR = (() => {
+  const S = 256, c = mkCanvas(S,S), g = c.getContext('2d'), m = S/2;
+  let r = g.createRadialGradient(m,m,0,m,m,m); r.addColorStop(0,'rgba(200,222,255,.55)'); r.addColorStop(.25,'rgba(160,190,240,.2)'); r.addColorStop(1,'rgba(140,170,230,0)'); g.fillStyle = r; g.fillRect(0,0,S,S);
+  r = g.createRadialGradient(m-6,m-6,2,m,m,24); r.addColorStop(0,'#FFFFFF'); r.addColorStop(1,'#C4D4EE'); g.fillStyle = r; g.beginPath(); g.arc(m,m,24,0,7); g.fill();
+  g.fillStyle = 'rgba(130,152,192,.35)'; [[-8,-4,6],[7,6,8],[3,-11,4],[-6,10,4.5],[12,-5,3]].forEach(q => { g.beginPath(); g.arc(m+q[0],m+q[1],q[2],0,7); g.fill(); });
+  return c;
+})();
+function drawStars(n, band, mul){
+  if (n <= .15 || mul <= 0) return; cx.fillStyle = '#fff';
+  for (const s of STARS){ const x = skyX(s.a); if (x === null) continue;
+    cx.globalAlpha = (n-.15) * mul * (.35 + .5*Math.abs(Math.sin(time*1.4 + s.ph))) * (1 - s.y*.6); cx.beginPath(); cx.arc(x, s.y*band*.85, s.r, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+}
 function drawSky(n){
-  const hz = pr([0,0,FARZ]), hy = hz && hz[1] > 20 ? Math.min(hz[1], H) : H*.2;
-  const g = cx.createLinearGradient(0,0,0,hy);
+  const {band} = skyBand(), g = cx.createLinearGradient(0,0,0,band);
   SKYC.forEach(s => g.addColorStop(s.p, `rgb(${mix(s.d,s.n,n)})`)); cx.fillStyle = g; cx.fillRect(0,0,W,H);
-  if (n > .15){ cx.fillStyle = '#fff'; for (const s of STARS){ cx.globalAlpha = (n-.15) * (.35 + .5*Math.abs(Math.sin(time*1.4 + s.ph))); cx.beginPath(); cx.arc(s.x*W, s.y*hy, s.r, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
+  drawStars(n, band, 1); drawDecor(n, band, 1);
+}
+/* matahari/bulan/awan digambar sebelum tanah, jadi tertutup daratan & laut secara alami (tidak melayang di atas pabrik) */
+function drawDecor(n, band, mul){
+  const sunA = clamp01((.55-n)*2.5) * mul, moonA = clamp01((n-.45)*2.5) * mul;
+  cx.save(); cx.globalCompositeOperation = 'lighter';
+  const sx = skyX(SUN_A), sy = band*.36, sz = F*.62 * (1 + Math.sin(time*.6)*.012);
+  if (sunA > 0){
+    /* cahaya hangat di sepanjang horizon, mengikuti arah matahari */
+    const hx = W/2 + cam.ox + Math.tan(Math.max(-1.25, Math.min(1.25, dAz(SUN_A)))) * F, hg = cx.createRadialGradient(hx,0,0,hx,0,F*.9);
+    hg.addColorStop(0,`rgba(255,210,140,${.34*sunA})`); hg.addColorStop(1,'rgba(255,210,140,0)'); cx.save(); cx.translate(0,band); cx.scale(1,.32); cx.fillStyle = hg; cx.fillRect(hx-F, -F, F*2, F*2); cx.restore();
+    if (sx !== null){ cx.globalAlpha = sunA*.8; cx.drawImage(SUNSPR, sx-sz/2, sy-sz/2, sz, sz); }
+  }
+  const mxp = skyX(MOON_A);
+  if (moonA > 0 && mxp !== null){ const ms = F*.42; cx.globalAlpha = moonA; cx.drawImage(MOONSPR, mxp-ms/2, band*.3-ms/2, ms, ms); }
+  cx.restore();
+  for (const c of SKYCL){ const x = skyX(c.a + time*c.sp); if (x === null) continue;
+    const k = F/1000 * c.s * (.34 + .42*c.y), sw = 440*k, sh = 170*k*(.55 + .45*c.y), y = band*(.08 + c.y*.64), da = (1-n)*c.o*mul, na = n*c.o*.85*mul;
+    if (x < -sw || x > W + sw) continue;
+    if (da > .02){ cx.globalAlpha = da; cx.drawImage(CLSPR[c.v][0], x-sw/2, y-sh/2, sw, sh); }
+    if (na > .02){ cx.globalAlpha = na; cx.drawImage(CLSPR[c.v][1], x-sw/2, y-sh/2, sw, sh); } }
+  cx.globalAlpha = 1;
 }
 function drawHaze(n){
-  const hz = pr([0,0,FARZ]), hr = hz ? hz[1] : -9999, real = hr > 20, band = real ? Math.min(hr, H) : H*.2;
-  const c0 = mix(SKYC[0].d,SKYC[0].n,n), c1 = mix(SKYC[1].d,SKYC[1].n,n), c2 = mix(SKYC[2].d,SKYC[2].n,n);
-  if (!real){ const g = cx.createLinearGradient(0,0,0,band); g.addColorStop(0,`rgba(${c0},.97)`); g.addColorStop(.5,`rgba(${c1},.7)`); g.addColorStop(1,`rgba(${c2},0)`); cx.fillStyle = g; cx.fillRect(0,0,W,band); }
-  if (n > .15 && !real){ cx.fillStyle = '#fff'; for (const s of STARS){ cx.globalAlpha = (n-.15) * .8 * (.35 + .5*Math.abs(Math.sin(time*1.4 + s.ph))) * (1 - s.y*1.4 > 0 ? 1 - s.y*1.1 : 0); cx.beginPath(); cx.arc(s.x*W, s.y*band*.8, s.r, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
-  const sx = W*.82 - cam.yaw*180, sy = band*.34;
-  const gl = cx.createRadialGradient(sx,sy,0,sx,sy,130); gl.addColorStop(0, n > .5 ? 'rgba(210,228,255,.55)' : 'rgba(255,244,200,.9)'); gl.addColorStop(1,'rgba(255,255,255,0)'); cx.fillStyle = gl; cx.fillRect(sx-140,sy-140,280,280);
-  cx.fillStyle = n > .5 ? '#EAF2FF' : '#FFF6D2'; cx.beginPath(); cx.arc(sx,sy,n > .5 ? 20 : 28,0,7); cx.fill();
-  for (const c of SKYCL){ const x = (((c.x*W + time*c.sp - cam.yaw*220) % (W+500)) + W + 500) % (W+500) - 250, y = band*(.1 + c.y*.62), r = 30*c.s;
-    cx.fillStyle = `rgba(${n > .5 ? '120,150,200' : '255,255,255'},${c.o*(1 - n*.65)*(real ? 1 : .8)})`;
-    [[0,0,1],[.9,.25,.8],[-.9,.2,.75],[1.7,.45,.55],[-1.7,.4,.55],[.2,-.45,.7]].forEach(q => { cx.beginPath(); cx.ellipse(x + q[0]*r, y + q[1]*r*.5, r*q[2]*1.2, r*q[2]*.62, 0, 0, 7); cx.fill(); }); }
+  /* kamera menunduk curam: horizon di luar layar, jadi pita langit palsu ditumpuk di atas */
+  const {band, w} = skyBand(); if (w <= 0) return;
+  const c0 = mix(SKYC[0].d,SKYC[0].n,n), c1 = mix(SKYC[1].d,SKYC[1].n,n), c2 = mix(SKYC[2].d,SKYC[2].n,n), g = cx.createLinearGradient(0,0,0,band);
+  g.addColorStop(0,`rgba(${c0},.97)`); g.addColorStop(.5,`rgba(${c1},.7)`); g.addColorStop(1,`rgba(${c2},0)`); cx.globalAlpha = w; cx.fillStyle = g; cx.fillRect(0,0,W,band); cx.globalAlpha = 1;
+  drawStars(n, band, .8*w); drawDecor(n, band, w);
 }
 function frame(now){
   /* canvas is hidden behind the blurred scrim while a panel is open: skip drawing so backdrop-filter stops re-blurring every frame */
@@ -1219,6 +1398,10 @@ function frame(now){
   for (const f of PUFFS){ for (let i=0;i<4;i++){ const t = ((time*.35 + f.t + i*.25) % 1), s = pr([f.p[0] + Math.sin(t*5+i)*.25 + t*.6, f.p[1] + t*2.6, f.p[2]]); if (!s) continue;
     cx.globalAlpha = (1-t) * .5 * (1 - n*.45); cx.fillStyle = n > .5 ? '#9BB6CF' : '#fff'; cx.beginPath(); cx.arc(s[0], s[1], (.35 + t*.9) * F / s[2], 0, 7); cx.fill(); } }
   cx.globalAlpha = 1;
+  /* api flare: berkedip pelan */
+  for (const f of FLARES){ const s = pr(f); if (!s) continue; const fl = .88 + .12*Math.sin(time*13)*Math.sin(time*4.7), rad = 1.9*F/s[2]*fl, fy = s[1] - rad*.35;
+    const g = cx.createRadialGradient(s[0],fy+rad*.3,0,s[0],fy,rad); g.addColorStop(0,'rgba(255,250,215,.95)'); g.addColorStop(.3,'rgba(255,186,70,.8)'); g.addColorStop(.65,'rgba(255,112,32,.32)'); g.addColorStop(1,'rgba(255,90,20,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.ellipse(s[0], fy, rad*.5, rad, Math.sin(time*1.7)*.12, 0, 7); cx.fill(); }
   /* cahaya lampu & beacon */
   for (const l of LAMPS){ const s = pr(l.p); if (!s) continue; const pulse = l.beacon ? .55 + .45*Math.sin(time*3) : 1, rad = (l.beacon ? 1.5 : 1.5) * F / s[2], a = (.14 + n*.5) * pulse;
     const g = cx.createRadialGradient(s[0],s[1],0,s[0],s[1],rad); g.addColorStop(0, `rgba(255,214,120,${a})`); g.addColorStop(1, 'rgba(255,214,120,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(s[0],s[1],rad,0,7); cx.fill(); }
@@ -1457,7 +1640,7 @@ let drag = null;
 cv.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY}; cv.classList.add('drag'); cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => { if (!drag) return; camT.yaw -= (e.clientX - drag.x) * .0055; camT.pitch = clamp(camT.pitch + (e.clientY - drag.y) * .0045, .45, 1.3); drag = {x:e.clientX, y:e.clientY}; hideHint(); });
 cv.addEventListener('pointerup', () => { drag = null; cv.classList.remove('drag'); });
-cv.addEventListener('wheel', e => { e.preventDefault(); camT.dist = clamp(camT.dist * (1 + e.deltaY * .0012), 9, 130); hideHint(); }, {passive:false});
+cv.addEventListener('wheel', e => { e.preventDefault(); camT.dist = clamp(camT.dist * (1 + e.deltaY * .0012), 9, 170); hideHint(); }, {passive:false});
 addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (lb.classList.contains('on')) closeLb(); else if ($('#lap').classList.contains('on')) skipLaptop(); else closeAll(); }
   else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); select(state.sel ? nextId(1) : 'ov'); }
