@@ -129,7 +129,7 @@ body.night .pinb .av{box-shadow:0 0 0 2px var(--gold)}
 .sec.hb{font-size:15px;font-weight:800;color:var(--blue);letter-spacing:.1em}
 .it.wk h4,.it.pmc h4{font-weight:400}
 .sec{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:24px}
-.tabs{display:flex;gap:5px;margin-top:20px}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;margin-top:20px}
 
 .og{display:flex;flex-direction:column;align-items:center;margin:18px 0 8px}
 .og-v{display:block;width:2px;height:30px;background:#A9BCCF;position:relative}
@@ -4796,7 +4796,7 @@ const TEAM = [
     learning:['Bridging business and technical teams','Users as the judge of quality','Applying statistical methods','New knowledge of industry, especially the chemical industry'],
     ideas:[
       ['AI campaigns for non-IT', 'Run more campaigns on using AI to work more efficiently.'],
-      ['Document digitalization', ''],
+      ['Document digitalization', 'Move paper documents to digital so work is more efficient and less paper is used.'],
       ['One project dashboard', 'More efficient project management through a single dashboard covering several projects.']
     ]
   },
@@ -6062,6 +6062,7 @@ function renderPerson(id){
   const i = EID[id].person, t = TEAM[i];
   const tabs = [];
   if (t.learning) tabs.push(['learn','Learning Outcomes']);
+  if (t.ideas) tabs.push(['idea','Ideas & Improvements']);
   if (t.plan) tabs.push(['plan','Target & Plan after Internship']);
   if (t.comp) tabs.push(['comp','Competence & Strength']);
   const tab = tabs.some(x => x[0] === state.tab[id]) ? state.tab[id] : tabs[0][0];
