@@ -5983,7 +5983,7 @@ function projOrg(key){
     return `<div class="og-n${big ? ' big' : ''}" style="--a:${k[0]};--b:${k[1]}"><div class="og-h"><img src="${photo(c.name)}" alt=""><div>${big ? '<small class="og-l">Project Manager</small>' : ''}<b>${c.name}</b><em>${big ? (c.sub || '') : c.role}</em></div></div>${resp(c.resp)}</div>`;
   };
   return `<div class="sec hb">Project Organization</div>
-    <div class="og"><div class="og-m"><small>Mentor</small><b>Farid Wandari</b><b>Irvan Wibowo</b></div><i class="og-v"></i>${node(o.pm, true)}<i class="og-v"></i><div class="og-k">${o.kids.map(c => `<div class="og-c">${node(c)}</div>`).join('')}</div></div>`;
+    <div class="og"><div class="og-m"><small>Mentor</small><b>Farid Aries Wandari</b><b>Irvan Wibowo</b></div><i class="og-v"></i>${node(o.pm, true)}<i class="og-v"></i><div class="og-k">${o.kids.map(c => `<div class="og-c">${node(c)}</div>`).join('')}</div></div>`;
 }
 function renderResource(){
   const card = (tag, title, text, m) => `<div class="it"><span class="tg">${tag}</span>${m ? `<div class="mt">${m[0]}<small>${m[1]}</small></div>` : ''}<h4>${title}</h4><p>${text}</p></div>`;
